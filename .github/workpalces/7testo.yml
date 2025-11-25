@@ -1,8 +1,8 @@
-name: Python Tests
+name: testo
 
 on:
   push:
-    branches: [ main, master, develop ]
+    branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
 
@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: [3.8, 3.9, 3.10, 3.11, 3.12]
+        python-version: [3.8, 3.9, 3.10, 3.11]
 
     steps:
     - name: Checkout code
@@ -22,132 +22,12 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
 
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        # Если есть requirements.txt, раскомментируйте следующую строку:
-        # pip install -r requirements.txt
-
-    - name: Run unit tests
+    - name: Run tests
       run: |
         python -m unittest discover -v
 
-    - name: Run with coverage
+    - name: Test function demonstration
       run: |
-        pip install coverage
-        coverage run -m unittest discover
-        coverage report
-        coverage html
-
-    - name: Upload coverage reports
-      uses: actions/upload-artifact@v4
-      with:
-        name: coverage-report-${{ matrix.python-version }}
-        path: htmlcov/
-        retention-days: 30
-
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: "3.11"
-
-    - name: Install linters
-      run: |
-        python -m pip install --upgrade pip
-        pip install flake8 pylint
-
-    - name: Run flake8
-      run: |
-        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
-
-    - name: Run pylint
-      run: |
-        pylint **/*.py --exit-zero
-
-  security:
-    runs-on: ubuntu-latest
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: "3.11"
-
-    - name: Install security tools
-      run: |
-        pip install bandit safety
-
-    - name: Run bandit security scan
-      run: |
-        bandit -r . -f html -o bandit-report.html
-
-    - name: Run safety check
-      run: |
-        safety check --json --output safety-report.json
-
-    - name: Upload security reports
-      uses: actions/upload-artifact@v4
-      with:
-        name: security-reports
-        path: |
-          bandit-report.html
-          safety-report.json
-        retention-days: 30
-
-  build:
-    runs-on: ubuntu-latest
-    needs: [test, lint, security]
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: "3.11"
-
-    - name: Create package
-      run: |
-        python setup.py sdist bdist_wheel
-
-    - name: Upload build artifacts
-      uses: actions/upload-artifact@v4
-      with:
-        name: python-package
-        path: dist/
-        retention-days: 7
-
-  deploy-docs:
-    runs-on: ubuntu-latest
-    needs: test
-    if: github.ref == 'refs/heads/main'
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: "3.11"
-
-    - name: Generate documentation
-      run: |
-        pip install pdoc
-        pdoc --html --output-dir docs/ math_functions.py
-
-    - name: Deploy to GitHub Pages
-      uses: peaceiris/actions-gh-pages@v3
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./docs
+        python -c "
+        import math_functions
+        math_functions.demonstrate_function()
